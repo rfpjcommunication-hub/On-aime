@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>On aime Aya</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #1a1e27;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #93c5fd;
+      --teal: #99f6e4;
+      --good: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #2a2210 0%, var(--bg) 50%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: min(520px, 100%);
+      background: var(--card);
+      border: 1px solid #2b3140;
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      letter-spacing: .02em;
+    }
+    p.sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    .time {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.2rem, 8vw, 3.4rem);
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-align: center;
+      margin: 8px 0 6px;
+    }
+    .end {
+      text-align: center;
+      color: var(--muted);
+      font-size: .92rem;
+      min-height: 1.3em;
+      margin-bottom: 16px;
+    }
+    .start-box {
+      background: #151922;
+      border: 1px solid #2b3140;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+    .start-box label {
+      display: block;
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .start-box label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--text);
+      font-size: .82rem;
+    }
+    .start-box label.check input { width: auto; }
+    #startAt {
+      width: 100%;
+      background: #0f1115;
+      color: var(--text);
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: .95rem;
+    }
+    .hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .hints button {
+      background: #2b3342;
+      color: #e5e7eb;
+      padding: 6px 9px;
+      font-size: .72rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row + .row { margin-top: 8px; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+    button:active { transform: scale(.98); }
+    .main {
+      flex: 1 1 140px;
+      padding: 14px 12px;
+      font-size: 1rem;
+    }
+    .small {
+      flex: 1 1 90px;
+      padding: 8px 8px;
+      font-size: .78rem;
+      border-radius: 9px;
+    }
+    .add { background: var(--accent); color: #0f172a; }
+    .add-soft { background: var(--teal); color: #0f172a; }
+    .sub { background: #374151; color: #fff; }
+    .sub-soft { background: #2b3342; color: #d1d5db; }
+    .reset {
+      display: block;
+      width: fit-content;
+      margin: 14px auto 0;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #374151;
+      padding: 10px 18px;
+      font-size: .9rem;
+    }
+    .share {
+      display: block;
+      width: fit-content;
+      margin: 10px auto 0;
+      background: #1e3a5f;
+      color: #e0f2fe;
+      border: 1px solid #3b82f6;
+      padding: 10px 18px;
+      font-size: .9rem;
+    }
+    .note {
+      margin-top: 18px;
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .expired { color: var(--bad); }
+    .ok { color: var(--good); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>On aime Aya</h1>
+    <div id="display" class="time">00j 00:00:00</div>
+    <div id="end" class="end"></div>
+
+    <div class="row">
+      <button class="main add" data-add="1d">+ 24 heures</button>
+      <button class="main sub" data-add="-1d">− 24 heures</button>
+    </div>
+    <div class="row">
+      <button class="small add-soft" data-add="7d">+ 1 semaine</button>
+      <button class="small add-soft" data-add="30d">+ 1 mois</button>
+      <button class="small sub-soft" data-add="-7d">− 1 semaine</button>
+      <button class="small sub-soft" data-add="-30d">− 1 mois</button>
+    </div>
+
+    <div class="start-box">
+      <label class="check"><input type="checkbox" id="useStart" /> Déduire depuis cette heure (sinon +24 h s’ajoute en entier)</label>
+      <label for="startAt">A commencé à</label>
+      <input type="datetime-local" id="startAt" step="60" />
+    </div>
+    <button class="reset" id="reset">Remettre à zéro</button>
+    <button class="share" id="share">Copier le lien pour mon collègue</button>
+  </div>
+  <script>
+    const KEY = "vip_end_ts";
+    const DAY = 24 * 60 * 60 * 1000;
+    const display = document.getElementById("display");
+    const endEl = document.getElementById("end");
+    const startAt = document.getElementById("startAt");
+    let endTs = 0;
+
+    function toLocalInput(date) {
+      const d = new Date(date);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+    function setStart(date) {
+      startAt.value = toLocalInput(date);
+    }
+    function getStartTs() {
+      if (!startAt.value) return Date.now();
+      const t = new Date(startAt.value).getTime();
+      return Number.isFinite(t) ? t : Date.now();
+    }
+    function daysFromToken(token) {
+      return parseInt(token, 10);
+    }
+    function readStored() {
+      let best = 0;
+      try {
+        const v = localStorage.getItem(KEY);
+        if (v) best = Math.max(best, parseInt(v, 10) || 0);
+      } catch (e) {}
+      const hash = (location.hash || "").replace("#", "");
+      if (/^\d+$/.test(hash)) best = Math.max(best, parseInt(hash, 10));
+      return best;
+    }
+    function getEnd() {
+      return endTs || 0;
+    }
+    function setEnd(ts) {
+      endTs = ts > Date.now() ? ts : 0;
+      try {
+        if (endTs) localStorage.setItem(KEY, String(endTs));
+        else localStorage.removeItem(KEY);
+      } catch (e) {}
+      const next = endTs ? "#" + endTs : location.pathname + location.search;
+      if (endTs) history.replaceState(null, "", "#" + endTs);
+      else history.replaceState(null, "", location.pathname + location.search);
+    }
+    function remaining() {
+      return Math.max(0, getEnd() - Date.now());
+    }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function fmt(ms) {
+      const s = Math.floor(ms / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return d + "j " + pad(h) + ":" + pad(m) + ":" + pad(sec);
+    }
+    function render() {
+      const ms = remaining();
+      display.textContent = fmt(ms);
+      display.className = "time " + (ms > 0 ? "ok" : "expired");
+      const end = getEnd();
+      if (end > Date.now()) {
+        endEl.textContent = "Expire le " + new Date(end).toLocaleString("fr-FR");
+      } else {
+        endEl.textContent = "Aucun temps On aime en cours";
+      }
+    }
+    function adjust(days) {
+      const now = Date.now();
+      const current = getEnd();
+      if (days < 0) {
+        if (current <= now) return;
+        setEnd(current + days * DAY);
+        render();
+        return;
+      }
+      const useStart = document.getElementById("useStart").checked;
+      const start = getStartTs();
+      const elapsed = useStart && now - start > 0 ? now - start : 0;
+      const grant = Math.max(0, days * DAY - elapsed);
+      if (grant === 0) {
+        alert("Cette durée est déjà écoulée depuis l’heure de début choisie.");
+        return;
+      }
+      const base = current > now ? current : now;
+      setEnd(base + grant);
+      document.getElementById("useStart").checked = false;
+      setStart(new Date());
+      render();
+    }
+    document.querySelectorAll("[data-add]").forEach((btn) => {
+      btn.onclick = () => adjust(daysFromToken(btn.dataset.add));
+    });
+    document.getElementById("reset").onclick = () => {
+      if (confirm("Remettre le compteur à zéro ?")) {
+        setEnd(0);
+        render();
+      }
+    };
+    document.getElementById("share").onclick = async () => {
+      const url = location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("Lien copié ! Envoie-le à ton collègue.");
+      } catch (e) {
+        prompt("Copie ce lien :", url);
+      }
+    };
+    endTs = readStored();
+    setStart(new Date());
+    render();
+    setInterval(render, 250);
+  </script>
+</body>
+</html>
